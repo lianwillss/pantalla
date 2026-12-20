@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalar la pantalla</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b0e14; color: #e8ecf4; margin: 0 auto; padding: 32px 20px; max-width: 560px; line-height: 1.55; }
+  h1 { font-size: 26px; }
+  li { margin-bottom: 10px; }
+  b { color: #fff; }
+  button { font-size: 18px; padding: 14px 22px; border: 0; border-radius: 12px; background: #2f6bff; color: #fff; cursor: pointer; }
+  .nota { color: #9aa4b8; font-size: 15px; }
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+
+<h1>Instalar la pantalla</h1>
+<p>Se hace una sola vez, desde un ordenador con <b>Chrome</b> o <b>Edge</b>. Las siguientes actualizaciones llegan solas por Wi-Fi.</p>
+<ol>
+  <li>Conecta la pantalla al ordenador con un cable USB que sirva para datos.</li>
+  <li>Pulsa el botón de abajo y elige el puerto <b>USB JTAG/serial</b> (aparece con un número <b>COM</b>).</li>
+  <li>Elige <b>Install Pantalla</b> y confirma con <b>Install</b>. No desconectes hasta que termine.</li>
+  <li>Desconecta la pantalla y vuelve a conectarla.</li>
+  <li>En la pantalla, toca tu red Wi-Fi y escribe la clave. Solo sirven las redes de 2,4 GHz.</li>
+</ol>
+
+<esp-web-install-button manifest="manifest.json">
+  <button slot="activate">Instalar en la pantalla</button>
+  <span slot="unsupported">Este navegador no puede instalar. Abre esta página en Chrome o Edge, en un ordenador.</span>
+  <span slot="not-allowed">Abre esta página con https.</span>
+</esp-web-install-button>
+
+<p class="nota">Se borra el programa que traía la pantalla. Si no aparece ningún puerto, desconéctala, mantén pulsado el botón <b>BOOT</b> mientras la vuelves a conectar y repite.</p>
