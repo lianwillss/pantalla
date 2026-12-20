@@ -1,6 +1,6 @@
 {
   "name": "Pantalla",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "new_install_improv_wait_time": 0,
   "builds": [{ "chipFamily": "ESP32-S3", "parts": [
     { "path": "bootloader.bin", "offset": 0 },
