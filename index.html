@@ -8,7 +8,9 @@
   h1 { font-size: 26px; }
   li { margin-bottom: 10px; }
   b { color: #fff; }
-  button { font-size: 18px; padding: 14px 22px; border: 0; border-radius: 12px; background: #2f6bff; color: #fff; cursor: pointer; }
+  button, .boton { font-size: 18px; padding: 14px 22px; border: 0; border-radius: 12px; background: #2f6bff; color: #fff; cursor: pointer; }
+  .boton { display: inline-block; text-decoration: none; }
+  h2 { font-size: 21px; margin-top: 40px; }
   .nota { color: #9aa4b8; font-size: 15px; }
 </style>
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
@@ -30,3 +32,12 @@
 </esp-web-install-button>
 
 <p class="nota">Se borra el programa que traía la pantalla. Si no aparece ningún puerto, desconéctala, mantén pulsado el botón <b>BOOT</b> mientras la vuelves a conectar y repite.</p>
+
+<h2>App para Android</h2>
+<p>Muestra la pantalla de tu móvil, o su cámara, en la pantalla redonda. Necesita Android 10 o más nuevo y estar en el mismo Wi-Fi.</p>
+<p><a class="boton" href="pantalla.apk" download>Descargar la app</a></p>
+<ol>
+  <li>Abre esta página en el móvil, descarga la app e instálala. Android pedirá permitir apps de este origen.</li>
+  <li>En la pantalla redonda abre <b>Cámara</b> y toca el código: salen la dirección y el PIN.</li>
+  <li>Escríbelos en la app (la dirección sin <b>https://</b>), toca <b>Compartir pantalla</b> y elige <b>Toda la pantalla</b>.</li>
+</ol>
