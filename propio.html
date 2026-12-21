@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flashear mi firmware</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b0e14; color: #e8ecf4; margin: 0 auto; padding: 32px 20px; max-width: 560px; line-height: 1.55; }
+  h1 { font-size: 26px; }
+  input { font-size: 16px; margin: 8px 0 20px; }
+  button { font-size: 18px; padding: 14px 22px; border: 0; border-radius: 12px; background: #2a5fe0; color: #fff; cursor: pointer; }
+  code { color: #fff; }
+  .nota { color: #9aa4b8; font-size: 15px; }
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+
+<h1>Flashear mi firmware</h1>
+<p>Para la pantalla ESP32-S3, desde un ordenador con <b>Chrome</b> o <b>Edge</b> y la placa conectada por USB.</p>
+<p>Elige el archivo <code>.bin</code> completo (el de <code>idf.py merge-bin</code>):<br>
+<input type="file" id="bin" accept=".bin"></p>
+<p id="aviso" role="status"></p>
+
+<esp-web-install-button id="boton" hidden>
+  <button slot="activate">Flashear</button>
+  <span slot="unsupported">Este navegador no puede flashear. Usa Chrome o Edge en un ordenador.</span>
+  <span slot="not-allowed">Abre esta página con https.</span>
+</esp-web-install-button>
+
+<p class="nota">El archivo no se sube a ningún sitio. Se borra lo que tenga la placa. Si no aparece el puerto, mantén <b>BOOT</b> pulsado mientras la conectas.</p>
+
+<script>
+  bin.onchange = async () => {
+    boton.hidden = true;
+    aviso.textContent = "";
+    const f = bin.files[0];
+    if (!f) return;
+    // Un .bin completo empieza por el cargador (0xE9) y lleva la tabla de particiones (AA 50) en 0x8000.
+    const b = new Uint8Array(await f.slice(0, 0x8002).arrayBuffer());
+    if (b[0] !== 0xE9 || b[0x8000] !== 0xAA || b[0x8001] !== 0x50) {
+      aviso.textContent = "Ese archivo no es el .bin completo. Genéralo con: idf.py merge-bin";
+      return;
+    }
+    const manifest = { name: f.name, new_install_improv_wait_time: 0,
+      builds: [{ chipFamily: "ESP32-S3", parts: [{ path: URL.createObjectURL(f), offset: 0 }] }] };
+    boton.setAttribute("manifest", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
+    boton.manifest = boton.getAttribute("manifest");
+    boton.hidden = false;
+    aviso.textContent = "Listo: " + f.name;
+  };
+</script>
