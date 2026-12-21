@@ -2,21 +2,73 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Flashear mi firmware</title>
 <style>
-  body { font-family: system-ui, sans-serif; background: #0b0e14; color: #e8ecf4; margin: 0 auto; padding: 32px 20px; max-width: 560px; line-height: 1.55; }
-  h1 { font-size: 26px; }
-  input { font-size: 16px; margin: 8px 0 20px; }
-  button { font-size: 18px; padding: 14px 22px; border: 0; border-radius: 12px; background: #2a5fe0; color: #fff; cursor: pointer; }
-  code { color: #fff; }
-  .nota { color: #9aa4b8; font-size: 15px; }
+  :root { --fondo: #0b0e14; --panel: #141a27; --borde: #2b3449; --texto: #e8ecf4; --suave: #a7b2c8;
+    --azul: #2a5fe0; --luz: #7ea2ff; --bien: #4fd69c; --mal: #ffb454; --salida: cubic-bezier(.16, 1, .3, 1); }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: var(--fondo); color: var(--texto); margin: 0 auto; padding: 40px 20px; max-width: 560px; line-height: 1.55; text-align: center; }
+  ::selection { background: var(--azul); color: #fff; }
+  h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+  p { margin: 0 auto; max-width: 44ch; color: var(--suave); text-wrap: pretty; }
+  b, code { color: var(--texto); }
+
+  /* La zona para soltar el archivo tiene la forma de la pantalla redonda. */
+  .disco { position: relative; display: grid; place-items: center; width: min(280px, 80vw); aspect-ratio: 1; margin: 32px auto 20px; border-radius: 50%; background: var(--panel); cursor: pointer; transition: transform .5s var(--salida), background-color .3s; }
+  .disco:hover { transform: scale(1.03); background: #182033; }
+  .disco.encima { transform: scale(1.07); background: #1b2745; }
+  .disco input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .disco svg.aro { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .aro circle { fill: none; stroke-width: 2.5; }
+  .base { stroke: var(--borde); stroke-dasharray: 2 2.6; }
+  .lleno { stroke: var(--luz); stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; opacity: 0; transition: stroke-dashoffset .9s var(--salida), stroke .3s; }
+  .disco:focus-within { outline: 3px solid var(--luz); outline-offset: 6px; }
+  .centro { display: grid; justify-items: center; gap: 6px; padding: 0 36px; }
+  .centro svg { width: 56px; height: 56px; fill: none; stroke: var(--luz); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .5s var(--salida), stroke .3s; }
+  .disco:hover .centro svg, .disco.encima .centro svg { transform: translateY(-6px); }
+  .centro strong { font-size: 19px; }
+  .centro span { font-size: 14px; color: var(--suave); overflow-wrap: anywhere; }
+
+  .listo .lleno { opacity: 1; stroke-dashoffset: 0; stroke: var(--bien); }
+  .listo .centro svg { stroke: var(--bien); animation: salta .6s var(--salida); }
+  .error .base { stroke: var(--mal); }
+  .error .centro svg { stroke: var(--mal); animation: niega .4s ease-out; }
+  @keyframes salta { from { transform: scale(.4); } }
+  @keyframes niega { 25% { transform: translateX(-9px); } 60% { transform: translateX(7px); } }
+  @keyframes sube { from { opacity: 0; transform: translateY(14px); } }
+
+  #aviso { min-height: 1.55em; margin-bottom: 12px; }
+  #boton:not([hidden]) { display: block; animation: sube .6s var(--salida) .25s backwards; }
+  button { font: 600 19px system-ui, sans-serif; padding: 16px 44px; border: 0; border-radius: 999px; background: var(--azul); color: #fff; cursor: pointer; transition: transform .3s var(--salida), box-shadow .3s; }
+  button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -8px #000; }
+  button:active { transform: scale(.97); }
+  button:focus-visible { outline: 3px solid var(--luz); outline-offset: 4px; }
+
+  ol { list-style: none; counter-reset: paso; padding: 24px 0 0; margin: 32px 0 0; border-top: 1px solid var(--borde); text-align: left; }
+  li { counter-increment: paso; display: flex; gap: 14px; margin-bottom: 14px; color: var(--suave); }
+  li::before { content: counter(paso); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--panel); color: var(--luz); font-weight: 700; font-size: 14px; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 
-<h1>Flashear mi firmware</h1>
-<p>Para la pantalla ESP32-S3, desde un ordenador con <b>Chrome</b> o <b>Edge</b> y la placa conectada por USB.</p>
-<p>Elige el archivo <code>.bin</code> completo (el de <code>idf.py merge-bin</code>):<br>
-<input type="file" id="bin" accept=".bin"></p>
+<h1>Flashea tu pantalla</h1>
+<p>Suelta tu archivo <code>.bin</code> en el círculo y listo.</p>
+
+<label class="disco" id="disco">
+  <input type="file" id="bin" accept=".bin">
+  <svg class="aro" viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="base" cx="50" cy="50" r="48"/>
+    <circle class="lleno" cx="50" cy="50" r="48" pathLength="100"/>
+  </svg>
+  <span class="centro">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path id="icono"/></svg>
+    <strong id="titulo"></strong>
+    <span id="detalle"></span>
+  </span>
+</label>
+
 <p id="aviso" role="status"></p>
 
 <esp-web-install-button id="boton" hidden>
@@ -25,17 +77,36 @@
   <span slot="not-allowed">Abre esta página con https.</span>
 </esp-web-install-button>
 
-<p class="nota">El archivo no se sube a ningún sitio. Se borra lo que tenga la placa. Si no aparece el puerto, mantén <b>BOOT</b> pulsado mientras la conectas.</p>
+<ol>
+  <li><span>Conecta la placa al ordenador con un cable USB de datos. Necesitas <b>Chrome</b> o <b>Edge</b>.</span></li>
+  <li><span>Elige el <code>.bin</code> completo, el de <code>idf.py merge-bin</code>. No se sube a ningún sitio.</span></li>
+  <li><span>Pulsa <b>Flashear</b> y elige el puerto. Se borra lo que tenga la placa. Si no aparece el puerto, mantén <b>BOOT</b> pulsado mientras la conectas.</span></li>
+</ol>
 
 <script>
-  bin.onchange = async () => {
+  const estados = {
+    vacio: ["M24 32V10M15 19l9-9 9 9M10 34v5h28v-5", "Elige tu .bin", "o arrástralo aquí"],
+    listo: ["M10 25l10 10 18-21", "¡Todo listo!", ""],
+    error: ["M24 12v17M24 36v.5", "Ese no sirve", "Prueba con otro archivo"]
+  };
+  function pinta(estado, detalle) {
+    const [d, t, s] = estados[estado];
+    disco.classList.remove("listo", "error");
+    void disco.offsetWidth; // reinicia la animación
+    if (estado !== "vacio") disco.classList.add(estado);
+    icono.setAttribute("d", d);
+    titulo.textContent = t;
+    document.getElementById("detalle").textContent = detalle || s;
+  }
+
+  async function carga(f) {
     boton.hidden = true;
     aviso.textContent = "";
-    const f = bin.files[0];
-    if (!f) return;
+    if (!f) return pinta("vacio");
     // Un .bin completo empieza por el cargador (0xE9) y lleva la tabla de particiones (AA 50) en 0x8000.
     const b = new Uint8Array(await f.slice(0, 0x8002).arrayBuffer());
     if (b[0] !== 0xE9 || b[0x8000] !== 0xAA || b[0x8001] !== 0x50) {
+      pinta("error");
       aviso.textContent = "Ese archivo no es el .bin completo. Genéralo con: idf.py merge-bin";
       return;
     }
@@ -44,6 +115,13 @@
     boton.setAttribute("manifest", URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/json" })));
     boton.manifest = boton.getAttribute("manifest");
     boton.hidden = false;
-    aviso.textContent = "Listo: " + f.name;
-  };
+    pinta("listo", f.name + " · " + (f.size / 1048576).toFixed(1).replace(".", ",") + " MB");
+  }
+
+  bin.onchange = () => carga(bin.files[0]);
+  // Toda la página acepta el archivo soltado, para que el navegador no lo abra por error.
+  addEventListener("dragover", e => { e.preventDefault(); disco.classList.add("encima"); });
+  addEventListener("dragleave", e => { if (!e.relatedTarget) disco.classList.remove("encima"); });
+  addEventListener("drop", e => { e.preventDefault(); disco.classList.remove("encima"); carga(e.dataTransfer.files[0]); });
+  pinta("vacio");
 </script>
